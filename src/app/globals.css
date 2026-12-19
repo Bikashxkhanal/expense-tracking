@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f8faf9;
+  --surface: #ffffff;
+  --surface-elevated: #f1f5f4;
+  --border: #e2e8e6;
+  --text: #0f1c1a;
+  --muted: #5c6e6a;
+  --accent: #0f766e;
+  --accent-hover: #0d625b;
+  --accent-soft: #e6f4f1;
+  --accent-foreground: #ffffff;
+  --success: #15803d;
+  --success-soft: #e8f6ec;
+  --warning: #b45309;
+  --warning-soft: #fef3e2;
+  --danger: #be123c;
+  --danger-soft: #fdecef;
+}
+
+.dark {
+  --background: #0c1211;
+  --surface: #131c1a;
+  --surface-elevated: #1b2724;
+  --border: #24332f;
+  --text: #edf3f1;
+  --muted: #8ea39d;
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-soft: #113530;
+  --accent-foreground: #06211e;
+  --success: #4ade80;
+  --success-soft: #102b1b;
+  --warning: #fbbf24;
+  --warning-soft: #33260f;
+  --danger: #fb7185;
+  --danger-soft: #351620;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--background);
+    color: var(--text);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

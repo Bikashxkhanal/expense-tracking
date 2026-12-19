@@ -1,0 +1,157 @@
+'use client';
+
+import * as React from 'react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Cell,
+} from 'recharts';
+import { formatNPR } from '@/lib/money';
+import { useApp } from '@/components/Providers';
+
+export interface CategoryBarItem {
+  categoryId: string;
+  name: string;
+  nameNe: string;
+  color: string;
+  allocated: number;
+  spent: number;
+  status: 'ok' | 'warning' | 'over';
+}
+
+export function CategoryBarChart({
+  items,
+  selectedCategoryId,
+  onSelectCategory,
+  height = 260,
+}: {
+  items: CategoryBarItem[];
+  selectedCategoryId?: string | null;
+  onSelectCategory?: (categoryId: string) => void;
+  height?: number;
+}) {
+  const { prefs, t, getCategoryLabel } = useApp();
+
+  const data = React.useMemo(
+    () =>
+      items.map((it) => ({
+        ...it,
+        label: getCategoryLabel(it),
+      })),
+    [items, getCategoryLabel]
+  );
+
+  const getSpentBarColor = (item: CategoryBarItem) => {
+    if (item.status === 'over') return 'var(--danger)';
+    if (item.status === 'warning') return 'var(--warning)';
+    return item.color || 'var(--accent)';
+  };
+
+  return (
+    <div style={{ height }} className="w-full" role="img" aria-label={t.dashboard.categoryMonthTitle}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 4 }} barGap={4}>
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+          <XAxis
+            dataKey="label"
+            tick={{ fontSize: 11, fill: 'var(--muted)' }}
+            axisLine={{ stroke: 'var(--border)' }}
+            tickLine={false}
+            interval={0}
+          />
+          <YAxis
+            width={58}
+            tickFormatter={(v) =>
+              formatNPR(Number(v), {
+                compact: true,
+                showSymbol: false,
+                numerals: prefs.numerals,
+                language: prefs.language,
+              })
+            }
+            tick={{ fontSize: 11, fill: 'var(--muted)' }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip
+            cursor={{ fill: 'var(--surface-elevated)', opacity: 0.6 }}
+            content={({ active, payload }) => {
+              if (!active || !payload || payload.length === 0) return null;
+              const row = payload[0].payload as CategoryBarItem & { label: string };
+              const diff = row.allocated - row.spent;
+              return (
+                <div className="rounded-xl border border-border bg-surface p-3 text-xs shadow-lg">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: row.color }}
+                    />
+                    <span className="font-semibold text-text">{row.label}</span>
+                  </div>
+                  <div className="space-y-1 tabular-nums">
+                    <div className="flex justify-between gap-4">
+                      <span className="text-muted">{t.dashboard.allocated}</span>
+                      <span className="font-medium text-text">
+                        {formatNPR(row.allocated, { symbol: prefs.currencySymbol, numerals: prefs.numerals })}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <span className="text-muted">{t.dashboard.spent}</span>
+                      <span
+                        className="font-medium"
+                        style={{ color: getSpentBarColor(row) }}
+                      >
+                        {formatNPR(row.spent, { symbol: prefs.currencySymbol, numerals: prefs.numerals })}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-4 border-t border-border pt-1">
+                      <span className="text-muted">{t.categories.remaining}</span>
+                      <span className={`font-semibold ${diff < 0 ? 'text-danger' : 'text-success'}`}>
+                        {formatNPR(diff, {
+                          symbol: prefs.currencySymbol,
+                          numerals: prefs.numerals,
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            }}
+          />
+          <Bar
+            dataKey="allocated"
+            name={t.dashboard.allocated}
+            fill="var(--border)"
+            radius={[6, 6, 0, 0]}
+            maxBarSize={32}
+            onClick={(entry) => onSelectCategory?.(String(entry.categoryId))}
+            style={{ cursor: onSelectCategory ? 'pointer' : 'default' }}
+          />
+          <Bar
+            dataKey="spent"
+            name={t.dashboard.spent}
+            radius={[6, 6, 0, 0]}
+            maxBarSize={32}
+            onClick={(entry) => onSelectCategory?.(String(entry.categoryId))}
+            style={{ cursor: onSelectCategory ? 'pointer' : 'default' }}
+          >
+            {data.map((entry) => (
+              <Cell
+                key={entry.categoryId}
+                fill={getSpentBarColor(entry)}
+                fillOpacity={
+                  !selectedCategoryId || selectedCategoryId === entry.categoryId ? 1 : 0.35
+                }
+              />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
