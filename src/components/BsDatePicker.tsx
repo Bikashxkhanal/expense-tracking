@@ -113,7 +113,7 @@ export function BsDatePicker({
               disabled={!canPrev}
               onClick={() => setView((v) => addBsMonths(v, -1))}
               aria-label={t.picker.prevMonth}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text hover:bg-surface-elevated disabled:opacity-40"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-border text-text hover:bg-surface-elevated disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -123,7 +123,7 @@ export function BsDatePicker({
                 aria-label={t.picker.jumpMonth}
                 value={view.m}
                 onChange={(e) => setView((v) => ({ ...v, m: Number(e.target.value) }))}
-                className="h-9 flex-1 rounded-lg border border-border bg-surface px-1.5 text-xs font-medium text-text"
+                className="h-11 flex-1 rounded-lg border border-border bg-surface px-1.5 text-xs font-medium text-text"
               >
                 {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                   <option key={m} value={m}>
@@ -135,7 +135,7 @@ export function BsDatePicker({
                 aria-label={t.picker.jumpYear}
                 value={view.y}
                 onChange={(e) => setView((v) => ({ ...v, y: Number(e.target.value) }))}
-                className="h-9 w-[76px] rounded-lg border border-border bg-surface px-1.5 text-xs font-medium text-text tabular-nums"
+                className="h-11 w-[76px] rounded-lg border border-border bg-surface px-1.5 text-xs font-medium text-text tabular-nums"
               >
                 {years.map((y) => (
                   <option key={y} value={y}>
@@ -150,7 +150,7 @@ export function BsDatePicker({
               disabled={!canNext}
               onClick={() => setView((v) => addBsMonths(v, 1))}
               aria-label={t.picker.nextMonth}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text hover:bg-surface-elevated disabled:opacity-40"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-border text-text hover:bg-surface-elevated disabled:opacity-40"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -184,7 +184,7 @@ export function BsDatePicker({
                     setOpen(false);
                   }}
                   className={cn(
-                    'flex h-9 w-full items-center justify-center rounded-lg text-xs font-medium transition-colors tabular-nums',
+                    'flex h-11 w-full items-center justify-center rounded-lg text-xs font-medium transition-colors tabular-nums',
                     selected
                       ? 'bg-accent text-accent-foreground'
                       : isToday

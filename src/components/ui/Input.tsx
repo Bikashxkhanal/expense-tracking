@@ -10,7 +10,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      'flex h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-text placeholder:text-muted transition-colors focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px]',
+      'flex h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-base text-text placeholder:text-muted transition-colors focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px]',
       className
     )}
     {...props}
@@ -25,7 +25,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'flex min-h-[84px] w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-text placeholder:text-muted transition-colors focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-50',
+      'flex min-h-[84px] w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-base text-text placeholder:text-muted transition-colors focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-50',
       className
     )}
     {...props}
@@ -40,7 +40,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      'flex h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-text transition-colors focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px]',
+      'flex h-11 w-full rounded-xl border border-border bg-surface px-3 text-base text-text transition-colors focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px]',
       className
     )}
     {...props}

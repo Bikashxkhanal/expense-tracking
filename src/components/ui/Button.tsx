@@ -18,14 +18,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       outline:
         'bg-transparent text-text hover:bg-surface-elevated border border-border',
       ghost: 'bg-transparent text-text hover:bg-surface-elevated border border-transparent',
-      danger: 'bg-danger text-white hover:opacity-90 border border-transparent',
+      danger: 'bg-danger text-danger-foreground hover:opacity-90 border border-transparent',
     };
 
     const sizes = {
-      sm: 'h-9 px-3 text-xs rounded-lg gap-1.5 min-h-[36px]',
+      sm: 'h-11 px-3 text-xs rounded-lg gap-1.5 min-h-[44px]',
       md: 'h-11 px-4 text-sm rounded-xl gap-2 min-h-[44px]',
       lg: 'h-12 px-5 text-base rounded-xl gap-2 min-h-[48px]',
-      icon: 'h-10 w-10 rounded-xl min-h-[40px] min-w-[40px]',
+      icon: 'h-11 w-11 rounded-xl min-h-[44px] min-w-[44px]',
     };
 
     return (

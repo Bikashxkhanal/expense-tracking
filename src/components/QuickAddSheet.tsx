@@ -248,9 +248,9 @@ export function QuickAddSheet({
                         type="button"
                         onClick={() => setCategoryId(cat._id)}
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all min-h-[36px]',
+                          'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition-all',
                           selected
-                            ? 'border-transparent text-white shadow-sm'
+                            ? 'border-transparent text-accent-foreground shadow-sm'
                             : 'border-border bg-surface text-text hover:bg-surface-elevated'
                         )}
                         style={selected ? { backgroundColor: cat.color } : undefined}
@@ -330,7 +330,7 @@ export function QuickAddSheet({
             </p>
           )}
 
-          <div className="flex flex-col gap-2 pt-2">
+          <div className="sticky bottom-[-1rem] z-10 -mx-1 flex flex-col gap-2 bg-surface/95 px-1 pt-3 pb-[calc(0.25rem+env(safe-area-inset-bottom))] backdrop-blur">
             <Button type="submit" disabled={mutation.isPending} className="w-full">
               {mutation.isPending ? t.app.loading : t.app.save}
             </Button>

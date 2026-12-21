@@ -318,7 +318,7 @@ export default function IncomePage() {
 
                   <div className="flex items-center justify-between sm:justify-end gap-3">
                     <p className="text-lg font-semibold text-success tabular-nums">
-                      {formatNPR(src.amount, moneyOpts)}
+                      <span className="money-value">{formatNPR(src.amount, moneyOpts)}</span>
                     </p>
                     <div className="flex items-center gap-1">
                       <button
@@ -328,7 +328,7 @@ export default function IncomePage() {
                         }
                         aria-label={src.isActive ? t.income.pause : t.income.resume}
                         title={src.isActive ? t.income.pause : t.income.resume}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
                       >
                         {src.isActive ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                       </button>
@@ -336,7 +336,7 @@ export default function IncomePage() {
                         type="button"
                         onClick={() => openEdit(src)}
                         aria-label={t.app.edit}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
@@ -348,7 +348,7 @@ export default function IncomePage() {
                           }
                         }}
                         aria-label={t.app.delete}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -405,7 +405,7 @@ export default function IncomePage() {
                           </span>
                           <div className="flex items-center gap-2">
                             <span className="font-semibold text-success tabular-nums">
-                              {formatNPR(h.amount, moneyOpts)}
+                              <span className="money-value">{formatNPR(h.amount, moneyOpts)}</span>
                             </span>
                             <button
                               type="button"

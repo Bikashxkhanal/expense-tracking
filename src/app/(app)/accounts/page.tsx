@@ -149,7 +149,7 @@ export default function AccountsPage() {
       <Card className="p-5">
         <p className="text-xs font-medium text-muted">{t.accounts.totalBalance}</p>
         <p className="mt-1 text-3xl font-semibold tracking-tight text-text tabular-nums">
-          {formatNPR(totalBalance, moneyOpts)}
+          <span className="money-value">{formatNPR(totalBalance, moneyOpts)}</span>
         </p>
         <p className="mt-1.5 text-[11px] text-muted">{t.accounts.balanceFormula}</p>
       </Card>
@@ -189,7 +189,7 @@ export default function AccountsPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-accent-foreground"
                       style={{ backgroundColor: acc.color }}
                     >
                       <Icon className="h-4 w-4" />
@@ -238,30 +238,30 @@ export default function AccountsPage() {
 
                 <div>
                   <p className="text-xl font-semibold text-text tabular-nums">
-                    {formatNPR(acc.balance, moneyOpts)}
+                    <span className="money-value">{formatNPR(acc.balance, moneyOpts)}</span>
                   </p>
                   <div className="mt-2 grid grid-cols-3 gap-2 border-t border-border pt-2.5 text-[11px] tabular-nums">
                     <div>
                       <p className="text-muted">{t.accounts.incomeTotal}</p>
                       <p className="font-medium text-success">
-                        {formatNPR(acc.incomeTotal, { ...moneyOpts, compact: true, showSymbol: false })}
+                        <span className="money-value">{formatNPR(acc.incomeTotal, { ...moneyOpts, compact: true, showSymbol: false })}</span>
                       </p>
                     </div>
                     <div>
                       <p className="text-muted">{t.accounts.expenseTotal}</p>
                       <p className="font-medium text-danger">
-                        {formatNPR(acc.expenseTotal, { ...moneyOpts, compact: true, showSymbol: false })}
+                        <span className="money-value">{formatNPR(acc.expenseTotal, { ...moneyOpts, compact: true, showSymbol: false })}</span>
                       </p>
                     </div>
                     <div>
                       <p className="text-muted">{t.accounts.transferNet}</p>
                       <p className="font-medium text-text">
-                        {formatNPR(transferNet, {
+                        <span className="money-value">{formatNPR(transferNet, {
                           ...moneyOpts,
                           compact: true,
                           showSymbol: false,
                           signed: true,
-                        })}
+                        })}</span>
                       </p>
                     </div>
                   </div>

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { AccountModel, TransactionModel } from '@/models';
+import { computeAccountBalance } from './balance';
 
 export interface AccountWithBalance {
   _id: string;
@@ -77,7 +78,7 @@ export async function getAccountsWithBalances(
     const expenseTotal = expenseMap.get(aid) ?? 0;
     const transfersOut = transferOutMap.get(aid) ?? 0;
     const transfersIn = transferInMap.get(aid) ?? 0;
-    const balance = acc.openingBalance + incomeTotal - expenseTotal + transfersIn - transfersOut;
+    const balance = computeAccountBalance({ openingBalance: acc.openingBalance, income: incomeTotal, expense: expenseTotal, transfersIn, transfersOut });
 
     return {
       _id: aid,

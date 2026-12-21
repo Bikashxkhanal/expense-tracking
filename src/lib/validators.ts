@@ -62,6 +62,7 @@ export const preferencesSchema = z.object({
   currencySymbol: z.enum(['रू', 'Rs.', 'NPR']).optional(),
   weekStart: z.enum(['sunday', 'monday', 'saturday']).optional(),
   monthStartView: z.enum(['daily', 'cumulative']).optional(),
+  hideAmounts: z.boolean().optional(),
 });
 
 export const updateProfileSchema = z.object({

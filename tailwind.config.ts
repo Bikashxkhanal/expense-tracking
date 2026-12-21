@@ -25,7 +25,9 @@ const config: Config = {
         warning: 'var(--warning)',
         'warning-soft': 'var(--warning-soft)',
         danger: 'var(--danger)',
+        'danger-foreground': 'var(--danger-foreground)',
         'danger-soft': 'var(--danger-soft)',
+        overlay: 'var(--overlay)',
       },
       fontFamily: {
         sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],

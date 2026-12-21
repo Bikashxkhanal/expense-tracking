@@ -26,6 +26,7 @@ export default function SettingsPage() {
   }, [bootstrap?.user?.name]);
 
   const updatePref = async (patch: Partial<ClientPreferences>) => {
+    const before = prefs;
     setLocalPrefs(patch);
     try {
       await apiFetch('/api/auth/profile', {
@@ -35,6 +36,7 @@ export default function SettingsPage() {
       toast(t.app.saved);
       await refreshBootstrap();
     } catch (err) {
+      setLocalPrefs(before);
       toast((err as Error).message, 'error');
     }
   };
@@ -172,6 +174,10 @@ export default function SettingsPage() {
               <option value="cumulative">{t.dashboard.cumulativeView}</option>
             </Select>
           </div>
+          <label className="flex min-h-11 items-center gap-3 rounded-xl border border-border px-3 text-sm text-text sm:col-span-2">
+            <input type="checkbox" checked={prefs.hideAmounts} onChange={(e) => updatePref({ hideAmounts: e.target.checked })} className="h-5 w-5 accent-accent" />
+            {t.settings.hideAmounts}
+          </label>
         </CardContent>
       </Card>
 

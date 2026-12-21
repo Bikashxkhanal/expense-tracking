@@ -16,6 +16,7 @@ export interface ClientPreferences {
   currencySymbol: CurrencySymbol;
   weekStart: 'sunday' | 'monday' | 'saturday';
   monthStartView: 'daily' | 'cumulative';
+  hideAmounts: boolean;
 }
 
 export interface ClientAccount {
@@ -72,6 +73,7 @@ const DEFAULT_PREFS: ClientPreferences = {
   currencySymbol: 'Rs.',
   weekStart: 'sunday',
   monthStartView: 'daily',
+  hideAmounts: false,
 };
 
 interface AppContextValue {
@@ -88,10 +90,15 @@ interface AppContextValue {
 const AppContext = React.createContext<AppContextValue | null>(null);
 
 function AppContextInner({ children }: { children: React.ReactNode }) {
-  const { setTheme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   const queryClient = useQueryClient();
   const [localPrefs, setLocalPrefsState] = React.useState<ClientPreferences>(DEFAULT_PREFS);
   const initialToday = React.useMemo(() => todayBs(), []);
+
+  React.useEffect(() => {
+    const color = resolvedTheme === 'dark' ? '#0c1211' : '#f8faf9';
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => { meta.content = color; });
+  }, [resolvedTheme]);
 
   // Only fetch bootstrap when not on auth pages (handled safely via pathname check)
   const [pathname, setPathname] = React.useState('');
@@ -114,7 +121,7 @@ function AppContextInner({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     if (bootstrap?.user?.preferences) {
-      setLocalPrefsState(bootstrap.user.preferences);
+      setLocalPrefsState({ ...DEFAULT_PREFS, ...bootstrap.user.preferences });
       setTheme(bootstrap.user.preferences.theme);
     }
   }, [bootstrap?.user?.preferences, setTheme]);

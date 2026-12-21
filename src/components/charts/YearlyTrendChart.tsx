@@ -50,11 +50,11 @@ export function YearlyTrendChart({
     <div className="h-[260px] w-full sm:h-[280px]" role="img" aria-label={t.dashboard.yearViewTitle}>
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 4 }} barGap={2}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11, fill: 'var(--muted)' }}
-            axisLine={{ stroke: 'var(--border)' }}
+            tick={{ fontSize: 11, fill: 'var(--chart-axis)' }}
+            axisLine={{ stroke: 'var(--chart-grid)' }}
             tickLine={false}
           />
           <YAxis
@@ -67,7 +67,7 @@ export function YearlyTrendChart({
                 language: prefs.language,
               })
             }
-            tick={{ fontSize: 11, fill: 'var(--muted)' }}
+            tick={{ fontSize: 11, fill: 'var(--chart-axis)' }}
             axisLine={false}
             tickLine={false}
           />
@@ -110,7 +110,7 @@ export function YearlyTrendChart({
           <Bar
             dataKey="allocated"
             name={t.dashboard.allocated}
-            fill="var(--border)"
+            fill="var(--chart-grid)"
             radius={[5, 5, 0, 0]}
             maxBarSize={22}
             onClick={(entry) => onSelectMonth?.(Number(entry.m))}

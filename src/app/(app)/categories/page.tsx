@@ -190,7 +190,7 @@ function CategoryBudgetEditor({
               setBudgetMode(mode);
               if (mode === 'daily') setMonthlyLimit(null);
               if (mode === 'monthly') setDailyLimit(null);
-            }} className={`min-h-[40px] rounded-lg px-2 text-xs font-medium ${budgetMode === mode ? 'bg-surface text-text shadow-sm' : 'text-muted'}`} aria-pressed={budgetMode === mode}>
+            }} className={`min-h-11 rounded-lg px-2 text-xs font-medium ${budgetMode === mode ? 'bg-surface text-text shadow-sm' : 'text-muted'}`} aria-pressed={budgetMode === mode}>
               {mode === 'daily' ? t.categories.daily : mode === 'monthly' ? t.categories.monthly : t.categories.both}
             </button>
           ))}
@@ -221,9 +221,9 @@ function CategoryBudgetEditor({
 
       <div className="grid grid-cols-7 gap-1" aria-label={t.categories.monthSchedule}>
         {buildMonthSchedule({ monthlyLimit, dailyLimit, dayOverrides: overrides }, ym.y, ym.m).map((item) => (
-          <div key={item.day} className={`rounded-lg border px-1 py-1.5 text-center ${item.isOverride ? 'border-accent bg-accent-soft' : 'border-border bg-surface'}`} title={`${t.categories.dayOfMonth} ${formatDigits(item.day, prefs.numerals)} · ${formatNPR(item.amount, moneyOpts)}`}>
+          <div key={item.day} className={`rounded-lg border px-1 py-1.5 text-center ${item.isOverride ? 'border-accent bg-accent-soft' : 'border-border bg-surface'}`} title={`${t.categories.dayOfMonth} ${formatDigits(item.day, prefs.numerals)}`}>
             <div className="text-[10px] text-muted">{formatDigits(item.day, prefs.numerals)}</div>
-            <div className="truncate text-[9px] font-medium text-text">{formatNPR(item.amount, moneyOpts)}</div>
+            <div className="money-value truncate text-[9px] font-medium text-text">{formatNPR(item.amount, moneyOpts)}</div>
           </div>
         ))}
       </div>
@@ -231,7 +231,7 @@ function CategoryBudgetEditor({
       {/* Allocation preview */}
       <div className="rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs">
         <span className="font-medium text-muted">{t.categories.allocationPreview}: </span>
-        <span className="font-semibold text-text tabular-nums">
+        <span className="money-value font-semibold text-text tabular-nums">
           {formatNPR(preview.baseDailySpread, moneyOpts)} {t.categories.perDay},{' '}
           {formatNPR(preview.monthlyAllocated, moneyOpts)} {t.categories.thisMonth}
         </span>
@@ -260,7 +260,7 @@ function CategoryBudgetEditor({
                 <span className="font-medium text-text">
                   {t.categories.dayOfMonth} {formatDigits(ov.day, prefs.numerals)}:
                 </span>
-                <span className="text-accent font-semibold">
+                <span className="money-value text-accent font-semibold">
                   {formatNPR(ov.amount, moneyOpts)}
                 </span>
                 <button
@@ -303,7 +303,7 @@ function CategoryBudgetEditor({
         {overrideError && <p className="text-xs text-danger" role="alert">{overrideError}</p>}
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-2">
+      <div className="sticky bottom-[-1rem] z-10 flex flex-col gap-3 border-t border-border bg-surface/95 pt-3 pb-[calc(0.25rem+env(safe-area-inset-bottom))] backdrop-blur sm:flex-row sm:items-center sm:justify-between">
         <label className="flex items-center gap-2.5 text-xs font-medium text-text cursor-pointer">
           <Switch checked={repeatMonthly} onCheckedChange={setRepeatMonthly} />
           {t.categories.repeatMonthly}
@@ -525,9 +525,9 @@ export default function CategoriesPage() {
       </div>
 
       {rows.length > 0 && <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <Card className="p-3"><p className="text-xs text-muted">{t.categories.totalMonthlyBudget}</p><p className="mt-1 text-sm font-semibold tabular-nums">{formatNPR(totalAllocated, moneyOpts)}</p></Card>
-        <Card className="p-3"><p className="text-xs text-muted">{t.categories.spentThisMonth}</p><p className="mt-1 text-sm font-semibold tabular-nums">{formatNPR(totalSpent, moneyOpts)}</p></Card>
-        <Card className="p-3"><p className="text-xs text-muted">{t.categories.remaining}</p><p className="mt-1 text-sm font-semibold tabular-nums">{formatNPR(totalAllocated - totalSpent, moneyOpts)}</p></Card>
+        <Card className="p-3"><p className="text-xs text-muted">{t.categories.totalMonthlyBudget}</p><p className="money-value mt-1 text-sm font-semibold tabular-nums">{formatNPR(totalAllocated, moneyOpts)}</p></Card>
+        <Card className="p-3"><p className="text-xs text-muted">{t.categories.spentThisMonth}</p><p className="money-value mt-1 text-sm font-semibold tabular-nums">{formatNPR(totalSpent, moneyOpts)}</p></Card>
+        <Card className="p-3"><p className="text-xs text-muted">{t.categories.remaining}</p><p className="money-value mt-1 text-sm font-semibold tabular-nums">{formatNPR(totalAllocated - totalSpent, moneyOpts)}</p></Card>
         <Card className="p-3"><p className="text-xs text-muted">{t.categories.categoriesOverBudget}</p><p className="mt-1 text-sm font-semibold tabular-nums">{formatDigits(overCount, prefs.numerals)}</p></Card>
       </div>}
       {rows.length > 0 && budgetedCount === 0 && <Card className="flex flex-col gap-3 border-accent/30 bg-accent-soft/40 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -601,7 +601,7 @@ export default function CategoriesPage() {
                     className="flex flex-1 items-center gap-3 text-left min-w-0"
                   >
                     <div
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-accent-foreground"
                       style={{ backgroundColor: row.color }}
                     >
                       <Icon className="h-4 w-4" />
@@ -632,7 +632,7 @@ export default function CategoriesPage() {
                         )}
                       </div>
                       <div className="mt-1 flex items-center gap-3 text-xs text-muted tabular-nums">
-                        {row.hasBudget && <span>
+                        {row.hasBudget && <span className="money-value">
                           {row.dailyLimit !== null && row.monthlyLimit !== null
                             ? `${formatNPR(row.dailyLimit, moneyOpts)} ${t.categories.perDay} · ${formatNPR(row.monthlyLimit, moneyOpts)} ${t.categories.perMonth}`
                             : row.dailyLimit !== null
@@ -641,11 +641,11 @@ export default function CategoriesPage() {
                                 ? `${formatNPR(row.monthlyLimit, moneyOpts)} ${t.categories.perMonth}`
                                 : t.categories.specialDaysOnly}
                         </span>}
-                        <span>
+                        <span className="money-value">
                           {t.categories.spentThisMonth}: {formatNPR(row.spent, moneyOpts)}
                         </span>
                         {row.allocated > 0 && (
-                          <span>
+                          <span className="money-value">
                             / {formatNPR(row.allocated, moneyOpts)}
                           </span>
                         )}
@@ -676,7 +676,7 @@ export default function CategoriesPage() {
                         type="button"
                         onClick={() => reorderMutation.mutate({ a: row, b: rows[idx - 1] })}
                         aria-label={t.categories.moveUp}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
@@ -686,7 +686,7 @@ export default function CategoriesPage() {
                         type="button"
                         onClick={() => reorderMutation.mutate({ a: row, b: rows[idx + 1] })}
                         aria-label={t.categories.moveDown}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </button>
@@ -695,7 +695,7 @@ export default function CategoriesPage() {
                       type="button"
                       onClick={() => openEditDialog(row)}
                       aria-label={t.app.edit}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
                     >
                       <Pencil className="h-4 w-4" />
                     </button>
@@ -705,7 +705,7 @@ export default function CategoriesPage() {
                         archiveMutation.mutate({ id: row.categoryId, archived: !row.archived })
                       }
                       aria-label={row.archived ? t.app.unarchive : t.app.archive}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
                     >
                       <Archive className="h-4 w-4" />
                     </button>
@@ -713,7 +713,7 @@ export default function CategoriesPage() {
                       type="button"
                       onClick={() => handleDeleteCategory(row)}
                       aria-label={t.app.delete}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

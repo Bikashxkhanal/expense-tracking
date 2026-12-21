@@ -37,7 +37,7 @@ export function BsMonthPicker({
         disabled={!canPrev}
         onClick={() => onChange(addBsMonths(value, -1))}
         aria-label={t.picker.prevMonth}
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text disabled:opacity-40"
+        className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text disabled:opacity-40"
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
@@ -49,7 +49,7 @@ export function BsMonthPicker({
         disabled={!canNext}
         onClick={() => onChange(addBsMonths(value, 1))}
         aria-label={t.picker.nextMonth}
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text disabled:opacity-40"
+        className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text disabled:opacity-40"
       >
         <ChevronRight className="h-4 w-4" />
       </button>

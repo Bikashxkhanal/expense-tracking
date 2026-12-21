@@ -323,7 +323,7 @@ export default function TransactionsPage() {
                         }`}
                       >
                         {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
-                        {formatNPR(tx.amount, moneyOpts)}
+                        <span className="money-value">{formatNPR(tx.amount, moneyOpts)}</span>
                       </p>
                       <div className="flex items-center gap-1">
                         <button
@@ -333,7 +333,7 @@ export default function TransactionsPage() {
                             setSheetOpen(true);
                           }}
                           aria-label={t.app.edit}
-                          className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
+                          className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
@@ -341,7 +341,7 @@ export default function TransactionsPage() {
                           type="button"
                           onClick={() => handleDelete(tx)}
                           aria-label={t.app.delete}
-                          className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger"
+                          className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

@@ -17,6 +17,8 @@ import {
   Moon,
   Menu,
   X,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { useApp } from '@/components/Providers';
 import { QuickAddSheet } from '@/components/QuickAddSheet';
@@ -65,7 +67,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const toggleTheme = async () => {
-    const next = resolvedTheme === 'dark' ? 'light' : 'dark';
+    const choices = ['light', 'dark', 'system'] as const;
+    const next = choices[(choices.indexOf(prefs.theme) + 1) % choices.length];
     setLocalPrefs({ theme: next });
     try {
       await apiFetch('/api/auth/profile', {
@@ -79,7 +82,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // Keep server HTML and the first client render identical. next-themes only
   // knows the resolved system/user theme after hydration.
-  const ThemeIcon = themeReady && resolvedTheme === 'dark' ? Sun : Moon;
+  const ThemeIcon = prefs.theme === 'system' ? (resolvedTheme === 'dark' ? Moon : Sun) : prefs.theme === 'dark' ? Moon : Sun;
 
   const toggleLanguage = async () => {
     const next = prefs.language === 'en' ? 'ne' : 'en';
@@ -95,7 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-background text-text flex">
+    <div data-hide-amounts={prefs.hideAmounts ? 'true' : 'false'} className="min-h-screen bg-background text-text flex">
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border bg-surface">
         <div className="flex h-16 items-center gap-2.5 px-5 border-b border-border">
@@ -117,7 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors min-h-[42px]',
+                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors min-h-11',
                   active
                     ? 'bg-accent-soft text-accent'
                     : 'text-muted hover:bg-surface-elevated hover:text-text'
@@ -142,24 +145,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={toggleLanguage}
-              className="flex-1 rounded-lg px-2 py-2 text-xs font-medium text-muted hover:bg-surface-elevated hover:text-text"
+              className="flex min-h-11 flex-1 items-center justify-center rounded-lg px-2 py-2 text-xs font-medium text-muted hover:bg-surface-elevated hover:text-text"
             >
               {prefs.language === 'en' ? 'नेपाली' : 'EN'}
             </button>
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
+              aria-label={`Theme: ${prefs.theme}. Activate to change theme.`}
+              aria-pressed={prefs.theme === 'dark'}
+              disabled={!themeReady}
+              title={`Theme: ${prefs.theme}`}
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated hover:text-text"
             >
-              <ThemeIcon className="h-4 w-4" />
+              {themeReady ? <ThemeIcon className="h-4 w-4" /> : <span className="h-4 w-4" aria-hidden="true" />}
             </button>
             <button
               type="button"
               onClick={handleLogout}
               aria-label={t.nav.logout}
               title={t.nav.logout}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -173,7 +179,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main area */}
       <div className="flex-1 lg:pl-60 flex flex-col min-w-0">
         {/* Mobile header */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-surface/95 backdrop-blur px-4 lg:hidden">
+        <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between border-b border-border bg-surface/95 backdrop-blur px-3 pt-[env(safe-area-inset-top)] lg:hidden">
           <div className="flex items-center gap-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-accent-foreground text-xs font-bold">
               रू
@@ -184,23 +190,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={toggleLanguage}
-              className="rounded-lg px-2 py-1.5 text-xs font-medium text-muted hover:bg-surface-elevated"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-xs font-medium text-muted hover:bg-surface-elevated"
             >
               {prefs.language === 'en' ? 'ने' : 'EN'}
             </button>
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated"
+              aria-label={`Theme: ${prefs.theme}. Activate to change theme.`}
+              aria-pressed={prefs.theme === 'dark'}
+              disabled={!themeReady}
+              title={`Theme: ${prefs.theme}`}
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated"
             >
-              <ThemeIcon className="h-4 w-4" />
+              {themeReady ? <ThemeIcon className="h-4 w-4" /> : <span className="h-4 w-4" aria-hidden="true" />}
             </button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((o) => !o)}
               aria-label={t.nav.menu}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface-elevated"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -209,7 +218,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Mobile slide-down nav */}
         {mobileMenuOpen && (
-          <div className="fixed inset-x-0 top-14 z-40 border-b border-border bg-surface p-3 shadow-lg lg:hidden">
+          <div className="fixed inset-x-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-40 border-b border-border bg-surface p-3 shadow-lg lg:hidden">
             <nav className="grid grid-cols-2 gap-1.5">
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -246,7 +255,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-5 pb-28 sm:px-6 lg:py-7 lg:pb-12 min-w-0">
+        <main data-hide-amounts={prefs.hideAmounts ? 'true' : 'false'} className="flex-1 w-full max-w-6xl mx-auto px-4 py-5 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 lg:py-7 lg:pb-12 min-w-0">
           {children}
         </main>
       </div>
@@ -254,12 +263,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile bottom navigation bar */}
       <nav
         aria-label="Mobile"
-        className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around border-t border-border bg-surface/95 backdrop-blur px-2 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(4rem+env(safe-area-inset-bottom))] items-center justify-around border-t border-border bg-surface/95 backdrop-blur px-1 pt-1.5 pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <Link
           href="/dashboard"
           className={cn(
-            'flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-medium min-w-[56px]',
+            'flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1 text-[10px] font-medium flex-1',
             pathname === '/dashboard' ? 'text-accent' : 'text-muted'
           )}
         >
@@ -269,7 +278,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/transactions"
           className={cn(
-            'flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-medium min-w-[56px]',
+            'flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1 text-[10px] font-medium flex-1',
             pathname === '/transactions' ? 'text-accent' : 'text-muted'
           )}
         >
@@ -280,14 +289,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           type="button"
           onClick={() => setQuickAddOpen(true)}
           aria-label={t.transactions.addTransaction}
-          className="flex h-12 w-12 -mt-5 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg hover:bg-accent-hover"
+          className="flex h-12 w-12 shrink-0 -mt-5 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg hover:bg-accent-hover"
         >
           <Plus className="h-6 w-6" />
         </button>
         <Link
           href="/categories"
           className={cn(
-            'flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-medium min-w-[56px]',
+            'flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1 text-[10px] font-medium flex-1',
             pathname === '/categories' ? 'text-accent' : 'text-muted'
           )}
         >
@@ -297,7 +306,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/income"
           className={cn(
-            'flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-medium min-w-[56px]',
+            'flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1 text-[10px] font-medium flex-1',
             pathname === '/income' ? 'text-accent' : 'text-muted'
           )}
         >

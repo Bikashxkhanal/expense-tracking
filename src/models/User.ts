@@ -7,6 +7,7 @@ export interface UserPreferences {
   currencySymbol: 'रू' | 'Rs.' | 'NPR';
   weekStart: 'sunday' | 'monday' | 'saturday';
   monthStartView: 'daily' | 'cumulative';
+  hideAmounts: boolean;
 }
 
 export interface IUser extends Document {
@@ -28,6 +29,7 @@ const PreferencesSchema = new Schema<UserPreferences>(
     currencySymbol: { type: String, enum: ['रू', 'Rs.', 'NPR'], default: 'Rs.' },
     weekStart: { type: String, enum: ['sunday', 'monday', 'saturday'], default: 'sunday' },
     monthStartView: { type: String, enum: ['daily', 'cumulative'], default: 'daily' },
+    hideAmounts: { type: Boolean, default: false },
   },
   { _id: false }
 );

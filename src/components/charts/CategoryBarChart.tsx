@@ -56,11 +56,11 @@ export function CategoryBarChart({
     <div style={{ height }} className="w-full" role="img" aria-label={t.dashboard.categoryMonthTitle}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 4 }} barGap={4}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11, fill: 'var(--muted)' }}
-            axisLine={{ stroke: 'var(--border)' }}
+            tick={{ fontSize: 11, fill: 'var(--chart-axis)' }}
+            axisLine={{ stroke: 'var(--chart-grid)' }}
             tickLine={false}
             interval={0}
           />
@@ -74,7 +74,7 @@ export function CategoryBarChart({
                 language: prefs.language,
               })
             }
-            tick={{ fontSize: 11, fill: 'var(--muted)' }}
+            tick={{ fontSize: 11, fill: 'var(--chart-axis)' }}
             axisLine={false}
             tickLine={false}
           />
@@ -126,7 +126,7 @@ export function CategoryBarChart({
           <Bar
             dataKey="allocated"
             name={t.dashboard.allocated}
-            fill="var(--border)"
+            fill="var(--chart-grid)"
             radius={[6, 6, 0, 0]}
             maxBarSize={32}
             onClick={(entry) => onSelectCategory?.(String(entry.categoryId))}

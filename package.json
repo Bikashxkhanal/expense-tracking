@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "seed": "tsx scripts/seed.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "icons": "tsx scripts/generate-icons.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.74.0",
@@ -25,6 +26,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "recharts": "^2.15.4",
+    "sharp": "^0.34.3",
     "tailwind-merge": "^3.2.0",
     "zod": "^3.24.2"
   },

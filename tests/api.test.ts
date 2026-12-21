@@ -8,7 +8,8 @@ import {
   TransactionModel,
   UserModel,
 } from '@/models';
-import { bsToAd } from '@/lib/bsDate';
+import { addBsDays, bsToAd, todayBs } from '@/lib/bsDate';
+import { getHoldings } from '@/services/balance';
 import { getAccountsWithBalances } from '@/services/account';
 import {
   getAnalyticsCategoryDay,
@@ -16,6 +17,10 @@ import {
   getAnalyticsDailyLine,
   getAnalyticsMonthlyTrend,
   getAnalyticsSummary,
+  getDistributionBsRange,
+  getSpendingDistribution,
+  getWeeklyComparison,
+  getWeekBounds,
 } from '@/services/analytics';
 import { ensureBudgetsForMonth, getBudgetsWithSpending } from '@/services/budget';
 
@@ -161,5 +166,75 @@ describe('Account balance & Analytics aggregations (transfers excluded)', () => 
     const m2Budgets = await getBudgetsWithSpending(uid, 2081, 2);
     expect(m2Budgets[0].monthlyLimit).toBe(31000_00);
     expect(m2Budgets[0].dayOverrides).toEqual([]); // overrides do not repeat
+  });
+
+  it('computes historical holdings and today daily-line totals with transfers excluded', async () => {
+    const user = await UserModel.create({ name:'Balance', email:'balance@example.com', passwordHash:'hashed' });
+    const [cash, bank] = await AccountModel.insertMany([
+      { userId:user._id, name:'Cash', type:'cash', openingBalance:100_000, color:'#0f766e' },
+      { userId:user._id, name:'Bank', type:'bank', openingBalance:50_000, color:'#0284c7' },
+    ]);
+    const today=todayBs(); const yesterday=addBsDays(today,-1);
+    await TransactionModel.insertMany([
+      { userId:user._id,type:'income',amount:10_000,bs:yesterday,adDate:bsToAd(yesterday),accountId:cash._id },
+      { userId:user._id,type:'expense',amount:2_000,bs:today,adDate:bsToAd(today),accountId:cash._id },
+      { userId:user._id,type:'transfer',amount:3_000,bs:today,adDate:bsToAd(today),accountId:cash._id,toAccountId:bank._id },
+    ]);
+    expect((await getHoldings(String(user._id),yesterday)).totalHoldings).toBe(160_000);
+    const current=await getHoldings(String(user._id),today);
+    expect(current.totalHoldings).toBe(158_000);
+    expect((current.accounts.find(a=>a.name==='Cash')?.balance ?? 0) + (current.accounts.find(a=>a.name==='Bank')?.balance ?? 0)).toBe(158_000);
+    const line=await getAnalyticsDailyLine(String(user._id),today.y,today.m);
+    expect(line.points[today.d-1].balance).toBe(current.totalHoldings);
+    expect(line.points.at(-1)?.balance).toBe(current.totalHoldings);
+  });
+
+  it('compares week-to-date fairly and excludes income/transfers from distribution', async () => {
+    const user=await UserModel.create({name:'Week',email:'week@example.com',passwordHash:'hashed'});
+    const account=await AccountModel.create({userId:user._id,name:'Cash',type:'cash',openingBalance:0,color:'#0f766e'});
+    const category=await CategoryModel.create({userId:user._id,name:'Food',type:'expense',color:'#ea580c',icon:'Utensils'});
+    const today=todayBs(); const currentWeek=getWeekBounds(today,'sunday');
+    const priorStart=addBsDays(currentWeek.start,-7);
+    const lastWeek=getDistributionBsRange(today,'lastWeek','sunday');
+    await TransactionModel.insertMany([
+      {userId:user._id,type:'expense',amount:2_000,bs:currentWeek.start,adDate:bsToAd(currentWeek.start),accountId:account._id,categoryId:category._id},
+      {userId:user._id,type:'expense',amount:3_000,bs:priorStart,adDate:bsToAd(priorStart),accountId:account._id,categoryId:category._id},
+      {userId:user._id,type:'expense',amount:1_000,bs:lastWeek.end,adDate:bsToAd(lastWeek.end),accountId:account._id,categoryId:category._id},
+      {userId:user._id,type:'income',amount:9_000,bs:lastWeek.start,adDate:bsToAd(lastWeek.start),accountId:account._id},
+      {userId:user._id,type:'transfer',amount:8_000,bs:lastWeek.start,adDate:bsToAd(lastWeek.start),accountId:account._id,toAccountId:new mongoose.Types.ObjectId()},
+    ]);
+    const weekly=await getWeeklyComparison(String(user._id),8,'sunday');
+    expect(weekly.weeks.at(-1)?.toDate?.totalSpent).toBe(2_000);
+    expect(weekly.weeks.at(-2)?.totalSpent).toBe(4_000);
+    expect(weekly.weeks.at(-1)?.toDate?.perDay.length).toBeGreaterThanOrEqual(1);
+    const distribution=await getSpendingDistribution(String(user._id),'lastWeek','sunday');
+    expect(distribution.total).toBe(4_000);
+    expect(distribution.categories[0].count).toBe(2);
+    expect(distribution.categories[0].categoryId).toBe(String(category._id));
+  });
+
+  it('keeps 29-to-32 day BS chart months complete and handles an empty previous week', async () => {
+    const user=await UserModel.create({name:'Calendar',email:'calendar@example.com',passwordHash:'hashed'});
+    const account=await AccountModel.create({userId:user._id,name:'Cash',type:'cash',openingBalance:0,color:'#0f766e'});
+    const category=await CategoryModel.create({userId:user._id,name:'Food',type:'expense',color:'#ea580c',icon:'Utensils'});
+    for(const [y,m,days] of [[2081,2,32],[2081,9,29],[2081,12,31],[2082,3,32]] as const) {
+      const line=await getAnalyticsDailyLine(String(user._id),y,m);
+      expect(line.daysInMonth).toBe(days);
+      expect(line.points).toHaveLength(days);
+    }
+    const current=getWeekBounds(todayBs(),'sunday');
+    await TransactionModel.create({userId:user._id,type:'expense',amount:500,bs:current.start,adDate:bsToAd(current.start),accountId:account._id,categoryId:category._id});
+    const weekly=await getWeeklyComparison(String(user._id),8,'sunday');
+    expect(weekly.weeks.at(-1)?.toDate?.totalSpent).toBe(500);
+    expect(weekly.weeks.at(-2)?.totalSpent).toBe(0);
+
+    const priorMonthUser=await UserModel.create({name:'Month',email:'month@example.com',passwordHash:'hashed'});
+    const priorMonthAccount=await AccountModel.create({userId:priorMonthUser._id,name:'Wallet',type:'wallet',openingBalance:0,color:'#0f766e'});
+    const priorMonthCategory=await CategoryModel.create({userId:priorMonthUser._id,name:'Travel',type:'expense',color:'#0284c7',icon:'Bus'});
+    const priorMonthRange=getDistributionBsRange(todayBs(),'lastMonth','sunday');
+    await TransactionModel.create({userId:priorMonthUser._id,type:'expense',amount:700,bs:priorMonthRange.start,adDate:bsToAd(priorMonthRange.start),accountId:priorMonthAccount._id,categoryId:priorMonthCategory._id});
+    const lastMonth=await getSpendingDistribution(String(priorMonthUser._id),'lastMonth','sunday');
+    expect(lastMonth.total).toBe(700);
+    expect(lastMonth.categories[0].count).toBe(1);
   });
 });
