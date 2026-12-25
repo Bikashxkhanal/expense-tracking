@@ -314,7 +314,7 @@ export default function DashboardPage() {
   const holdingsPercent = holdingsChange === undefined ? null : (startHoldings ?? 0) === 0 ? (holdingsChange > 0 ? t.dashboard.new : null) : `${holdingsChange>0?'+':''}${formatDigits(Math.round(holdingsChange/Math.abs(startHoldings ?? 1)*100),prefs.numerals)}%`;
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       {/* Top bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -325,13 +325,13 @@ export default function DashboardPage() {
             {formatBs(today, { numerals: prefs.numerals, language: prefs.language })}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
           <BsMonthPicker value={selectedMonth} onChange={handleMonthChange} />
           <Select
             aria-label={t.transactions.account}
             value={selectedAccountId}
             onChange={(e) => setSelectedAccountId(e.target.value)}
-            className="w-auto min-w-[140px]"
+            className="w-full min-w-0 sm:w-auto sm:min-w-[140px]"
           >
             <option value="">{t.dashboard.allAccounts}</option>
             {accounts.map((acc) => (
@@ -399,9 +399,9 @@ export default function DashboardPage() {
       </div>
 
       {/* Chart 1: Daily Line Chart */}
-      <Card>
+      <Card className="min-w-0">
         <CardHeader className="flex-col sm:flex-row sm:items-center">
-          <div>
+          <div className="min-w-0">
             <CardTitle>{t.dashboard.dailyChartTitle}</CardTitle>
             <CardDescription>{t.dashboard.dailyChartSubtitle}</CardDescription>
           </div>
@@ -446,9 +446,9 @@ export default function DashboardPage() {
       {/* Chart 2 & Chart 3 grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Chart 2: Day-wise category bar chart */}
-        <Card>
+        <Card className="min-w-0">
           <CardHeader className="flex-col sm:flex-row sm:items-center">
-            <div>
+            <div className="min-w-0">
               <CardTitle>{t.dashboard.categoryDayTitle}</CardTitle>
               <CardDescription>
                 {formatBs(
@@ -504,9 +504,9 @@ export default function DashboardPage() {
         </Card>
 
         {/* Chart 3: Month-wise category bar chart + Year view toggle */}
-        <Card>
+        <Card className="min-w-0">
           <CardHeader className="flex-col sm:flex-row sm:items-center">
-            <div>
+            <div className="min-w-0">
               <CardTitle>
                 {chart3Mode === 'month'
                   ? t.dashboard.categoryMonthTitle

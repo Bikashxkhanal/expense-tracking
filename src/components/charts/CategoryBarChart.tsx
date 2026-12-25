@@ -53,30 +53,31 @@ export function CategoryBarChart({
   };
 
   return (
-    <div style={{ height }} className="w-full" role="img" aria-label={t.dashboard.categoryMonthTitle}>
+    <div
+      className="w-full min-w-0"
+      role="region"
+      aria-label={t.dashboard.categoryMonthTitle}
+      tabIndex={0}
+    >
+      <div style={{ height: Math.max(height, data.length * 42 + 56) }} role="img">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 4 }} barGap={4}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 4 }} barGap={4}>
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" horizontal={false} />
           <XAxis
-            dataKey="label"
-            tick={{ fontSize: 11, fill: 'var(--chart-axis)' }}
+            type="number"
+            tickFormatter={(v) => formatNPR(Number(v), { compact: true, showSymbol: false, numerals: prefs.numerals, language: prefs.language })}
+            tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
             axisLine={{ stroke: 'var(--chart-grid)' }}
             tickLine={false}
-            interval={0}
           />
           <YAxis
-            width={58}
-            tickFormatter={(v) =>
-              formatNPR(Number(v), {
-                compact: true,
-                showSymbol: false,
-                numerals: prefs.numerals,
-                language: prefs.language,
-              })
-            }
-            tick={{ fontSize: 11, fill: 'var(--chart-axis)' }}
+            type="category"
+            dataKey="label"
+            width={96}
+            tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
             axisLine={false}
             tickLine={false}
+            tickFormatter={(label) => String(label).length > 15 ? `${String(label).slice(0, 14)}…` : String(label)}
           />
           <Tooltip
             cursor={{ fill: 'var(--surface-elevated)', opacity: 0.6 }}
@@ -127,7 +128,7 @@ export function CategoryBarChart({
             dataKey="allocated"
             name={t.dashboard.allocated}
             fill="var(--chart-grid)"
-            radius={[6, 6, 0, 0]}
+            radius={[0, 6, 6, 0]}
             maxBarSize={32}
             onClick={(entry) => onSelectCategory?.(String(entry.categoryId))}
             style={{ cursor: onSelectCategory ? 'pointer' : 'default' }}
@@ -135,7 +136,7 @@ export function CategoryBarChart({
           <Bar
             dataKey="spent"
             name={t.dashboard.spent}
-            radius={[6, 6, 0, 0]}
+            radius={[0, 6, 6, 0]}
             maxBarSize={32}
             onClick={(entry) => onSelectCategory?.(String(entry.categoryId))}
             style={{ cursor: onSelectCategory ? 'pointer' : 'default' }}
@@ -152,6 +153,7 @@ export function CategoryBarChart({
           </Bar>
         </BarChart>
       </ResponsiveContainer>
+      </div>
     </div>
   );
 }

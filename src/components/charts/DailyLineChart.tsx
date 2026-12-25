@@ -108,7 +108,13 @@ export function DailyLineChart({
       <div className="mb-2 flex flex-wrap gap-2" aria-label={t.dashboard.chartSeries}>
         {(['allocated','spent','balance'] as const).map((key) => <button key={key} type="button" aria-pressed={visible[key]} onClick={()=>setVisible(v=>({...v,[key]:!v[key]}))} className="min-h-10 rounded-full border border-border px-3 text-xs text-text">{key==='allocated'?t.dashboard.allocated:key==='spent'?t.dashboard.spent:t.dashboard.balanceWithMe}</button>)}
       </div>
-      <div className="h-[260px] w-full sm:h-[300px]">
+      <div
+        className="w-full overflow-x-auto overscroll-x-contain"
+        role="region"
+        aria-label={t.dashboard.dailyChartTitle}
+        tabIndex={0}
+      >
+        <div className="h-[280px] w-full sm:h-[320px]">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart
           data={data}
@@ -127,6 +133,7 @@ export function DailyLineChart({
             tick={{ fontSize: 11, fill: 'var(--chart-axis)' }}
             axisLine={{ stroke: 'var(--chart-grid)' }}
             tickLine={false}
+            interval={Math.max(0, Math.ceil(points.length / 10) - 1)}
           />
           <YAxis
             width={62}
@@ -215,6 +222,7 @@ export function DailyLineChart({
           />
         </LineChart>
       </ResponsiveContainer>
+      </div>
       </div>
     </div>
   );
